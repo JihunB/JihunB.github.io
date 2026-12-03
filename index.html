@@ -161,11 +161,11 @@
         <article class="work" aria-labelledby="w-cybershield">
           <div class="work__grid">
             <div class="work__text">
-              <p class="work__when">Jan to Jun 2026, web-security SaaS</p>
+              <p class="work__when">2026, rebuilt in December; free and open source</p>
               <h3 id="w-cybershield">CyberShield</h3>
-              <p class="work__summary">A website security scanner for small businesses: up to 60 checks run concurrently across SSL/TLS, HTTP headers, SPF/DKIM/DMARC, DNS, open ports, VirusTotal reputation and exposed sensitive files, plus a 14-pattern static code analyser.</p>
-              <p class="work__summary">18 FastAPI endpoints, Supabase with row-level security and Google sign-in, a real-time dashboard and Slack, Discord and email alerts.</p>
-              <p class="work__stack">Python 3.12, FastAPI, asyncio, Supabase, Vercel</p>
+              <p class="work__summary">A free, plain-English security check for websites built with AI tools: leaked API keys, exposed <code>.env</code> and <code>.git</code> files, HTTPS, browser protections, cookies and email spoofing, each with a fix for the detected host and a prompt for an AI assistant.</p>
+              <p class="work__summary">Rebuilt from a FastAPI and Supabase security SaaS I ran earlier in the year, as one Cloudflare Worker with SSRF protection on every DNS answer and redirect, browser-side secret scanning and nothing stored.</p>
+              <p class="work__stack">TypeScript, Cloudflare Workers, DNS over HTTPS, Vitest</p>
               <ul class="links">
                 <li><a class="text-link" href="cybershield.html">Read the case study</a></li>
                 <li><a class="text-link" href="https://digitalcybershield.com" target="_blank" rel="noopener">digitalcybershield.com</a></li>
@@ -174,17 +174,17 @@
             </div>
             <div class="work__aside">
               <dl class="facts">
-                <div><dt>Checks per scan</dt><dd>~60</dd></div>
-                <div><dt>Check categories</dt><dd>7</dd></div>
-                <div><dt>API endpoints</dt><dd>18</dd></div>
-                <div><dt>Code patterns</dt><dd>14</dd></div>
+                <div><dt>Secret-key formats</dt><dd>25</dd></div>
+                <div><dt>Automated tests</dt><dd>144</dd></div>
+                <div><dt>Running cost</dt><dd>$0</dd></div>
+                <div><dt>Guides, EN and KO</dt><dd>13</dd></div>
               </dl>
             </div>
             <figure class="work__wide figure">
               <div class="shot">
-                <img src="assets/images/work/cybershield-landing.webp" width="1600" height="866" loading="lazy" decoding="async" alt="The CyberShield landing page: a domain scan form with checks for SSL and TLS, HTTP headers, email security, DNS, open ports and VirusTotal.">
+                <img src="assets/images/work/cybershield-v2.webp" width="1600" height="866" loading="lazy" decoding="async" alt="The CyberShield home page: the headline “You vibe-coded it. Is it secure?”, a website address field and a sample security report with findings labelled Fix, Check and Passed.">
               </div>
-              <figcaption>digitalcybershield.com, captured 24 November 2026. The site is up; the scan engine (Railway) and database (Supabase) are paused for maintenance.</figcaption>
+              <figcaption>digitalcybershield.com, version 2, captured 3 December 2026.</figcaption>
             </figure>
           </div>
         </article>

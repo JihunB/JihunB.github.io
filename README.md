@@ -11,7 +11,7 @@ The site presents five projects as engineering case studies: a web security SaaS
 | Route | What it is |
 | --- | --- |
 | [`/`](https://jihun.me/) | Selected work, experience, capabilities, credentials and contact |
-| [`/cybershield.html`](https://jihun.me/cybershield.html) | CyberShield case study: architecture, scan engine, tiers, bugs resolved, roadmap |
+| [`/cybershield.html`](https://jihun.me/cybershield.html) | CyberShield case study: version 2 (free, non-invasive scanner on Cloudflare Workers) and version 1 (security SaaS) |
 | [`/pentest-report.html`](https://jihun.me/pentest-report.html) | Penetration test report: 11 findings with CVSS, proof of concept and patch |
 | [`/ai-attack-classifier.html`](https://jihun.me/ai-attack-classifier.html) | ML write-up: dataset, features, results and known limitations |
 

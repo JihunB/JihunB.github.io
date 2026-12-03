@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CyberShield: a web security SaaS, case study | Jihun Baek</title>
-  <meta name="description" content="How I designed, built and deployed CyberShield, a website security scanner for small businesses: an async scan engine with about 60 checks, FastAPI, Supabase with row-level security, and a real-time dashboard.">
+  <title>CyberShield: a free security check for sites built with AI, case study | Jihun Baek</title>
+  <meta name="description" content="How I rebuilt CyberShield as a free, non-invasive website security check for people who build with AI tools, on a single Cloudflare Worker, and what I learned from the first version, a security SaaS for small businesses.">
   <meta name="author" content="Jihun Baek">
   <link rel="canonical" href="https://jihun.me/cybershield.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Jihun Baek">
   <meta property="og:url" content="https://jihun.me/cybershield.html">
-  <meta property="og:title" content="CyberShield: a web security SaaS, case study">
-  <meta property="og:description" content="An async scan engine with about 60 checks across 7 categories, FastAPI on Railway, Supabase with row-level security and a real-time dashboard.">
+  <meta property="og:title" content="CyberShield: a free security check for sites built with AI">
+  <meta property="og:description" content="Version 2: a non-invasive, plain-English security check on one Cloudflare Worker, with SSRF protection on every DNS answer and redirect. Version 1: a FastAPI and Supabase security SaaS.">
   <meta property="og:image" content="https://jihun.me/assets/images/og/og-cybershield.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -28,7 +28,7 @@
   {
     "@context": "https://schema.org",
     "@type": "TechArticle",
-    "headline": "CyberShield: a web security SaaS, case study",
+    "headline": "CyberShield: a free security check for sites built with AI, case study",
     "author": { "@type": "Person", "name": "Jihun Baek", "url": "https://jihun.me/" },
     "about": { "@type": "SoftwareApplication", "name": "CyberShield", "url": "https://digitalcybershield.com", "applicationCategory": "SecurityApplication" },
     "url": "https://jihun.me/cybershield.html"
@@ -68,21 +68,22 @@
       </nav>
       <div class="doc-header__text">
         <h1>CyberShield</h1>
-        <p class="doc-header__lede">A web security scanner for small businesses. Scan any website for around 60 security issues across SSL, headers, DNS, open ports and source code, with the results in plain language.</p>
+        <p class="doc-header__lede">A free, plain-English security check for websites built with AI tools. It finds leaked keys, exposed files and missing protections, and explains each fix with a prompt for your AI assistant. Rebuilt in December 2026 from a security SaaS I ran earlier in the year.</p>
         <ul class="links">
           <li><a class="text-link" href="https://digitalcybershield.com" target="_blank" rel="noopener">Visit digitalcybershield.com</a></li>
-          <li><a class="text-link" href="https://github.com/JihunB/CyberShield" target="_blank" rel="noopener">Source on GitHub</a></li>
+          <li><a class="text-link" href="https://github.com/JihunB/CyberShield" target="_blank" rel="noopener">Source on GitHub (MIT)</a></li>
+          <li><a class="text-link" href="https://digitalcybershield.com/blog/cybershield-v2" target="_blank" rel="noopener">What changed in version 2</a></li>
         </ul>
       </div>
       <figure class="doc-header__aside figure">
-        <div class="shot"><img src="assets/images/work/cybershield-landing.webp" width="1600" height="866" fetchpriority="high" decoding="async" alt="The CyberShield landing page: a domain scan form with checks for SSL and TLS, HTTP headers, email security, DNS, open ports and VirusTotal."></div>
-        <figcaption>digitalcybershield.com, captured 24 November 2026.</figcaption>
+        <div class="shot"><img src="assets/images/work/cybershield-v2.webp" width="1600" height="866" fetchpriority="high" decoding="async" alt="The CyberShield version 2 home page: the headline “You vibe-coded it. Is it secure?”, a website address field with a permission checkbox, and a sample security report listing findings labelled Fix, Check and Passed."></div>
+        <figcaption>Version 2, captured 3 December 2026.</figcaption>
       </figure>
       <dl class="doc-meta">
-        <div><dt>Period</dt><dd>Jan to Jun 2026, four sprints</dd></div>
-        <div><dt>Role</dt><dd>Designed, built and deployed it, from scan engine to subscription model</dd></div>
-        <div><dt>Stack</dt><dd>Python 3.12, FastAPI, Supabase (PostgreSQL), Railway, Vercel, Resend, VirusTotal API</dd></div>
-        <div><dt>Open</dt><dd>Scan engine paused (Nov 2026); 2 roadmap items pending, 2 planned</dd></div>
+        <div><dt>Period</dt><dd>Version 1: Jan to Jun 2026. Version 2: Dec 2026</dd></div>
+        <div><dt>Role</dt><dd>Sole designer, engineer and writer, from scan engine to security guides</dd></div>
+        <div><dt>Stack (version 2)</dt><dd>TypeScript, Cloudflare Workers, DNS over HTTPS, Vitest</dd></div>
+        <div><dt>Status</dt><dd>Live and free; open source under the MIT licence</dd></div>
       </dl>
     </div>
   </header>
@@ -93,13 +94,18 @@
         <h2 id="toc-title">On this page</h2>
         <ol>
           <li><a href="#overview">Overview</a></li>
-          <li><a href="#architecture">Architecture</a></li>
-          <li><a href="#scan-engine">Scan engine</a></li>
-          <li><a href="#security">Security controls</a></li>
-          <li><a href="#tiers">Subscription tiers</a></li>
-          <li><a href="#dashboard">Customer dashboard</a></li>
-          <li><a href="#bugs">Bugs resolved</a></li>
-          <li><a href="#roadmap">Status and roadmap</a></li>
+          <li><a href="#v2-architecture">Version 2 architecture</a></li>
+          <li><a href="#v2-checks">What version 2 checks</a></li>
+          <li><a href="#v2-security">Making a public scanner safe</a></li>
+          <li><a href="#v2-testing">Testing</a></li>
+          <li><a href="#why-rebuild">Why I rebuilt it</a></li>
+          <li><a href="#architecture">Version 1 architecture</a></li>
+          <li><a href="#scan-engine">Version 1 scan engine</a></li>
+          <li><a href="#security">Version 1 security controls</a></li>
+          <li><a href="#tiers">Version 1 subscription tiers</a></li>
+          <li><a href="#dashboard">Version 1 dashboard</a></li>
+          <li><a href="#bugs">Version 1 bugs resolved</a></li>
+          <li><a href="#roadmap">Status</a></li>
         </ol>
       </nav>
 
@@ -107,18 +113,110 @@
         <section id="overview" aria-labelledby="overview-title">
           <h2 id="overview-title">Overview</h2>
           <dl class="facts facts--four">
-            <div><dt>Security checks (Max)</dt><dd>~60</dd></div>
-            <div><dt>API endpoints</dt><dd>18</dd></div>
-            <div><dt>Subscription tiers</dt><dd>3</dd></div>
-            <div><dt>Development sprints</dt><dd>4</dd></div>
+            <div><dt>Secret-key formats</dt><dd>25</dd></div>
+            <div><dt>Automated tests</dt><dd>144</dd></div>
+            <div><dt>Running cost</dt><dd>$0</dd></div>
+            <div><dt>Guides, EN and KO</dt><dd>13</dd></div>
           </dl>
-          <p>Small businesses face real website security risks (expired SSL certificates, misconfigured email authentication, exposed admin panels) but rarely have in-house security expertise or the budget for dedicated tooling. CyberShield runs a security scan in under 90 seconds, straight from a browser, and explains the results in plain language.</p>
-          <p>Midway through, I pivoted from an agent-based monitoring model to a pure domain-scanning SaaS, for lower onboarding friction and a better fit for small businesses. The site also carries 12 bilingual blog posts.</p>
+          <p>More and more websites are built by people who aren’t developers, or who let an AI assistant write most of the code. Tools like Lovable, Bolt, Replit, Cursor and Claude Code make it possible to launch in an afternoon, and just as easy to ship a secret API key inside the JavaScript bundle or deploy a <code>.env</code> file without noticing.</p>
+          <p>CyberShield version 2 checks what a live site exposes to anyone on the internet and explains it in plain English. Every finding says what was seen, why it matters and how to fix it on the detected host, with a prompt to paste into an AI assistant. There is no account, nothing is stored, and each result is labelled as an issue, something to check, or passed, with a separate list of what an outside scan couldn’t see.</p>
+          <p>Version 1, earlier in 2026, was a broader security SaaS for small businesses. It is described further down this page, along with why I rebuilt it.</p>
+        </section>
+
+        <section id="v2-architecture" aria-labelledby="v2-architecture-title">
+          <h2 id="v2-architecture-title">Version 2 architecture</h2>
+          <p>Everything runs on one Cloudflare Worker on the free plan. Static pages are served as assets without invoking the Worker; only <code>/api/*</code> runs code. There is no database.</p>
+          <figure class="figure figure--scroll" tabindex="0" aria-label="CyberShield version 2 architecture diagram, scrolls sideways on small screens">
+            <svg class="diagram" viewBox="-2 -2 764 292" role="img" aria-labelledby="cs2-title cs2-desc">
+              <title id="cs2-title">CyberShield version 2 architecture</title>
+              <desc id="cs2-desc">The visitor’s browser sends a scan request to a Cloudflare Worker, which serves the static site and two API routes. The Worker checks the target’s DNS answers through DNS over HTTPS, applies rate limits, and makes a small number of ordinary requests to the scanned site. It returns findings and a signed list of the site’s scripts; the browser then downloads each script through the Worker and searches it for secret keys locally.</desc>
+              <defs>
+                <marker id="cs2-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0 L8 4 L0 8 z"/></marker>
+              </defs>
+              <rect class="dg-box" x="0" y="104" width="200" height="80" rx="4"/>
+              <text class="dg-title" x="16" y="134">Visitor’s browser</text>
+              <text class="dg-sub" x="16" y="158">report, script analysis</text>
+
+              <rect class="dg-box dg-box--key" x="280" y="104" width="220" height="80" rx="4"/>
+              <text class="dg-title" x="296" y="134">Cloudflare Worker</text>
+              <text class="dg-sub" x="296" y="158">pages, /api/scan, /api/asset</text>
+
+              <path class="dg-line" d="M200 128 H276" marker-end="url(#cs2-arrow)"/>
+              <text class="dg-label" x="208" y="118">scan</text>
+              <path class="dg-line" d="M280 164 H204" marker-end="url(#cs2-arrow)"/>
+              <text class="dg-label" x="208" y="198">findings, signed list</text>
+
+              <rect class="dg-box" x="580" y="0" width="180" height="64" rx="4"/>
+              <text class="dg-title" x="596" y="27">Scanned site</text>
+              <text class="dg-sub" x="596" y="49">~25 ordinary requests</text>
+              <rect class="dg-box" x="580" y="112" width="180" height="64" rx="4"/>
+              <text class="dg-title" x="596" y="139">DNS over HTTPS</text>
+              <text class="dg-sub" x="596" y="161">public-address check</text>
+              <rect class="dg-box" x="580" y="224" width="180" height="64" rx="4"/>
+              <text class="dg-title" x="596" y="251">Rate limiting</text>
+              <text class="dg-sub" x="596" y="273">per visitor, per site</text>
+
+              <path class="dg-line" d="M500 120 H540 V32 H576" marker-end="url(#cs2-arrow)"/>
+              <path class="dg-line" d="M500 144 H576" marker-end="url(#cs2-arrow)"/>
+              <path class="dg-line" d="M500 168 H540 V256 H576" marker-end="url(#cs2-arrow)"/>
+            </svg>
+          </figure>
+          <ul class="bullets">
+            <li><strong>Script analysis in the browser.</strong> The free plan allows 10 ms of CPU per request, too little to search several megabytes of JavaScript. The Worker returns a list of the site’s scripts signed with a 15-minute HMAC token; the browser fetches each one through <code>/api/asset</code>, which only serves URLs on that signed list, and searches it locally. Keys are masked and never sent back.</li>
+            <li><strong>No runtime dependencies.</strong> The Worker bundle is 74 KiB. The site is generated at build time from Markdown, with a strict Content Security Policy and no inline scripts or styles.</li>
+            <li><strong>Shared check logic.</strong> The same TypeScript runs in the Worker, the browser and the build, so the sample report on the home page is produced by the real scanner and can’t drift from it.</li>
+          </ul>
+        </section>
+
+        <section id="v2-checks" aria-labelledby="v2-checks-title">
+          <h2 id="v2-checks-title">What version 2 checks</h2>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Version 2 checks">
+            <table class="data">
+              <thead><tr><th scope="col">Area</th><th scope="col">What it looks for</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Secret keys</th><td>25 formats (OpenAI, Anthropic, Stripe, Supabase service keys, AWS, GitHub, Slack, database URLs and more) in the homepage and up to 10 same-site scripts. Public keys such as Stripe publishable and Supabase anon keys are recognised and explained, not flagged.</td></tr>
+                <tr><th scope="row">Exposed files</th><td><code>.env</code> and <code>.git</code>, confirmed by content rather than status code, plus source maps.</td></tr>
+                <tr><th scope="row">Connection</th><td>A trusted certificate, http:// redirected to https://, HSTS, mixed content.</td></tr>
+                <tr><th scope="row">Browser protections</th><td>Content Security Policy and its common weaknesses, framing, MIME sniffing, with configuration for the detected host (Vercel, Netlify, Cloudflare, GitHub Pages, Next.js, nginx).</td></tr>
+                <tr><th scope="row">Cookies and email</th><td>Session-cookie flags; SPF and DMARC, including null records for domains that don’t send mail.</td></tr>
+                <tr><th scope="row">Back ends</th><td>Supabase and Firebase use, with the database rules to review, since an outside scan can’t see them.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="v2-security" aria-labelledby="v2-security-title">
+          <h2 id="v2-security-title">Making a public scanner safe</h2>
+          <p>A tool that fetches any URL a stranger types is an obvious target for server-side request forgery. Version 1 had no protection against it; version 2 is built around it.</p>
+          <ul class="bullets">
+            <li><strong>SSRF defence on every hop:</strong> only http and https on ports 80 and 443, no credentials, no IP literals in any notation, no reserved names. Every DNS answer must be a public address (private, reserved, IPv4-mapped, NAT64, 6to4 and Teredo ranges are refused), and redirects are followed manually so each one is checked again.</li>
+            <li><strong>Non-invasive by design:</strong> no port scans, crawling, login attempts or attack payloads. The requests are listed publicly on the methodology page, and the scanner identifies itself in its user agent.</li>
+            <li><strong>Abuse limits:</strong> per-visitor and per-site rate limits, timeouts and size caps on every request, same-origin enforcement on the API, a five-minute result cache, and optional Turnstile bot protection.</li>
+            <li><strong>Privacy:</strong> results aren’t stored; logs hold only the scanned domain, duration and finding count. The site uses no analytics, cookies or third-party scripts, and passes its own scan.</li>
+          </ul>
+        </section>
+
+        <section id="v2-testing" aria-labelledby="v2-testing-title">
+          <h2 id="v2-testing-title">Testing</h2>
+          <ul class="bullets">
+            <li>144 automated tests, covering target validation in every IP notation, each secret format (with synthetic keys built at runtime, so none are committed), the checks, the full scan pipeline against a fake network, and the API’s refusals.</li>
+            <li>Real scans of sites I own and of the public badssl.com test sites (expired, self-signed and wrong-host certificates, plain HTTP, mixed content), each result confirmed independently with <code>curl</code> and DNS lookups.</li>
+            <li>Every SSRF attempt refused, locally and on the live Worker, including domain names that resolve to 127.0.0.1 and 10.0.0.1.</li>
+            <li>Mobile and desktop layouts, heading structure, labels and contrast checked (lowest contrast 5.48:1), with no console or CSP errors.</li>
+            <li>Testing on the live site found three problems that only exist on Cloudflare, all fixed the same day: a Worker can’t fetch its own address (so the scanner now refuses its own site with an explanation), Worker subrequests report every site’s <code>Server</code> header as “cloudflare” (so hosting is detected from the host’s own headers instead), and Cloudflare had switched on an analytics beacon by default (now off, in line with the privacy policy).</li>
+          </ul>
+          <p>The test record, known limitations and a decision log are published in the repository.</p>
+        </section>
+
+        <section id="why-rebuild" aria-labelledby="why-rebuild-title">
+          <h2 id="why-rebuild-title">Why I rebuilt it</h2>
+          <p>Version 1 worked, but it had grown into something one person couldn’t run well: paid tiers, accounts, a monitoring agent and a back end spread across Railway, Supabase, Resend and VirusTotal. Some checks, such as port scans and zone-transfer attempts, went further than a public tool should, and the scan endpoint had no SSRF protection. I paused it in June 2026.</p>
+          <p>Version 2 keeps what was worth keeping (the name, the domain, the guides and their addresses, and the idea of explaining security to non-specialists) and replaces the architecture and business model. All 12 guides were fact-checked and rewritten in English and Korean.</p>
         </section>
 
         <section id="architecture" aria-labelledby="architecture-title">
-          <h2 id="architecture-title">Architecture</h2>
-          <p>A static front end on Vercel talks to an async FastAPI service on Railway. Supabase provides PostgreSQL, authentication and a realtime channel that pushes new findings to the dashboard.</p>
+          <h2 id="architecture-title">Version 1 architecture</h2>
+          <p>The rest of this page describes version 1 (January to June 2026), kept as a record. A static front end on Vercel talks to an async FastAPI service on Railway. Supabase provides PostgreSQL, authentication and a realtime channel that pushes new findings to the dashboard.</p>
           <figure class="figure figure--scroll" tabindex="0" aria-label="CyberShield architecture diagram, scrolls sideways on small screens">
             <svg class="diagram" viewBox="-2 -2 764 428" role="img" aria-labelledby="cs-title cs-desc">
               <title id="cs-title">CyberShield architecture</title>
@@ -186,7 +284,7 @@
         </section>
 
         <section id="scan-engine" aria-labelledby="scan-title">
-          <h2 id="scan-title">Scan engine</h2>
+          <h2 id="scan-title">Version 1 scan engine</h2>
           <p>The domain scanner runs every check category concurrently with Python <code>asyncio</code> and returns a full scan in 5 to 15 seconds. Findings are scored and letter-graded automatically.</p>
           <div class="table-wrap" tabindex="0" role="region" aria-label="Check categories">
             <table class="data">
@@ -234,7 +332,7 @@
         </section>
 
         <section id="security" aria-labelledby="security-title">
-          <h2 id="security-title">Security controls in the platform</h2>
+          <h2 id="security-title">Version 1 security controls</h2>
           <p>A security product has to hold itself to the checks it sells. These are the controls the architecture above puts in place.</p>
           <ul class="bullets">
             <li><strong>Tenant isolation:</strong> row-level security policies on the Supabase tables, so each customer reads only their own scans and findings.</li>
@@ -244,7 +342,7 @@
         </section>
 
         <section id="tiers" aria-labelledby="tiers-title">
-          <h2 id="tiers-title">Subscription tiers</h2>
+          <h2 id="tiers-title">Version 1 subscription tiers</h2>
           <div class="table-wrap" tabindex="0" role="region" aria-label="Subscription tiers">
             <table class="data">
               <thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Plus, $19/mo</th><th scope="col">Max, $49/mo</th></tr></thead>
@@ -264,7 +362,7 @@
         </section>
 
         <section id="dashboard" aria-labelledby="dashboard-title">
-          <h2 id="dashboard-title">Customer dashboard</h2>
+          <h2 id="dashboard-title">Version 1 dashboard</h2>
           <div class="table-wrap" tabindex="0" role="region" aria-label="Dashboard widgets">
             <table class="data">
               <thead><tr><th scope="col">Widget</th><th scope="col">What it shows</th></tr></thead>
@@ -284,7 +382,7 @@
         </section>
 
         <section id="bugs" aria-labelledby="bugs-title">
-          <h2 id="bugs-title">Bugs resolved</h2>
+          <h2 id="bugs-title">Version 1 bugs resolved</h2>
           <p>Production bugs found and fixed during development, rated on my own S2 to S4 scale (S4 most severe).</p>
 
           <article class="finding" aria-labelledby="b1">
@@ -332,19 +430,8 @@
         </section>
 
         <section id="roadmap" aria-labelledby="roadmap-title">
-          <h2 id="roadmap-title">Status and roadmap</h2>
-          <p>As of 24 November 2026 the site is up, with the scan engine (Railway) and database (Supabase) paused for maintenance, so scans return an error until they are resumed.</p>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="Roadmap">
-            <table class="data">
-              <thead><tr><th scope="col">Item</th><th scope="col">Status</th><th scope="col">Description</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Stripe integration</th><td><span class="sev sev--pending">Pending</span></td><td>Connect Stripe Checkout to update <code>customers.tier</code> on subscription, enabling the Plus and Max feature gates</td></tr>
-                <tr><th scope="row">Railway cron</th><td><span class="sev sev--pending">Pending</span></td><td>Schedule <code>POST /internal/run-scheduled-scans</code> daily, enabling automated weekly and daily scans for paid tiers</td></tr>
-                <tr><th scope="row">CVE correlation</th><td><span class="sev sev--planned">Planned</span></td><td>Match detected server versions (Apache, Nginx, OpenSSL) against NVD CVE records</td></tr>
-                <tr><th scope="row">PDF reports</th><td><span class="sev sev--planned">Planned</span></td><td>Downloadable PDF scan reports for B2B client reporting</td></tr>
-              </tbody>
-            </table>
-          </div>
+          <h2 id="roadmap-title">Status</h2>
+          <p>Version 2 went live on 3 December 2026. It is free, needs no account and is open source under the MIT licence. Version 1’s back end has been retired; its code is preserved in the repository at the <code>v1.0.0</code> tag, and its planned Stripe billing, scheduled scans, CVE matching and PDF reports were dropped along with the paid tiers.</p>
           <div class="next-case">
             <p>Next case study</p>
             <a class="text-link" href="pentest-report.html">Penetration test report</a>
